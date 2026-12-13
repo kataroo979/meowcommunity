@@ -1,0 +1,763 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moew Community | Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+ --bg:#080808;--side:#0d0d0d;--panel:#121212;--panel2:#191919;
+ --text:#fff;--muted:#858585;--border:#292929;
+ --soft:#ffffff0b;--radius:15px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;font-size:13px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:245px;background:var(--side);
+ border-right:1px solid var(--border);padding:25px 16px;z-index:10;
+ display:flex;flex-direction:column;overflow-y:auto;
+}
+.brand{padding:5px 11px 29px}
+.brand-name{font-size:21px;font-weight:900;letter-spacing:3px}
+.brand-sub{font-size:10px;letter-spacing:2px;margin-top:5px}
+.brand-caption{font-size:9px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+.nav-label{font-size:9px;color:#666;font-weight:800;letter-spacing:1.6px;padding:17px 12px 8px}
+.nav-item{
+ display:block;width:100%;text-align:left;padding:12px 14px;
+ border:0;border-left:3px solid transparent;border-radius:8px;
+ background:transparent;color:#929292;font-size:11px;font-weight:600;
+ margin:2px 0;transition:.2s;
+}
+.nav-item:hover{background:#ffffff0a;color:white}
+.nav-item.active{background:#ffffff12;color:white;border-left-color:white}
+.side-bottom{margin-top:auto;padding-top:20px}
+.server-card{padding:14px;background:#171717;border:1px solid var(--border);border-radius:12px}
+.server-card small{font-size:9px;color:var(--muted)}
+.server-card strong{display:block;font-size:11px;margin-top:8px}
+.server-card p{font-size:9px;color:#888;margin-top:7px}
+.main{margin-left:245px;padding:27px 35px 60px;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.breadcrumb{font-size:10px;color:var(--muted)}
+.breadcrumb b{color:white}
+.top-actions{display:flex;align-items:center;gap:10px}
+.demo-label{border:1px solid var(--border);border-radius:30px;padding:8px 12px;font-size:9px;color:#bbb}
+.top-avatar{width:35px;height:35px;border-radius:50%}
+.mobile-menu{display:none;background:#191919;color:white;border:1px solid var(--border);padding:9px 12px;border-radius:8px}
+.page{display:none;animation:appear .2s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:23px}
+h1{font-size:27px;letter-spacing:-1px;font-weight:800}
+.subtitle{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.7}
+.date{font-size:10px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.stat-card,.panel,.rich-card{
+ background:linear-gradient(145deg,#171717,#101010);
+ border:1px solid var(--border);border-radius:var(--radius);
+}
+.stat-card{padding:19px;min-width:0}
+.stat-card small{font-size:10px;color:var(--muted)}
+.stat-number{font-size:25px;font-weight:800;margin-top:15px;overflow-wrap:anywhere}
+.stat-note{font-size:9px;color:#999;margin-top:7px}
+.panel{padding:19px;margin-bottom:17px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.panel-head h3{font-size:12px;font-weight:700}
+.panel-head span{font-size:9px;color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.chart{height:180px;display:flex;align-items:end;gap:13px;padding:10px 5px 0}
+.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px}
+.bar{width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#fff,#555);min-height:5px}
+.bar-wrap small{font-size:8px;color:#777}
+.activity-list{display:flex;flex-direction:column;gap:17px}
+.activity{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.activity b{font-size:10px;display:block}
+.activity small{font-size:9px;color:var(--muted);display:block;margin-top:5px}
+.activity time{font-size:9px;color:#777;white-space:nowrap}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left;min-width:550px}
+th{font-size:9px;color:#777;font-weight:600;padding:12px 10px;border-bottom:1px solid var(--border)}
+td{padding:12px 10px;border-bottom:1px solid #ffffff0b;font-size:10px}
+tbody tr:hover{background:#ffffff05}
+tbody tr:last-child td{border-bottom:0}
+.member{display:flex;align-items:center;gap:9px}
+.member img{width:31px;height:31px;border-radius:50%}
+.member b{font-size:10px}
+.member small{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.level-tag,.tag{display:inline-block;padding:5px 8px;border:1px solid #ffffff25;border-radius:6px;font-size:9px;color:#ddd}
+.muted{color:var(--muted)}
+.progress{height:5px;background:#ffffff17;border-radius:20px;overflow:hidden;width:90px}
+.progress div{height:100%;background:linear-gradient(90deg,#777,#fff);border-radius:20px}
+.btn{border:1px solid #ffffff35;background:#fff;color:#080808;padding:10px 14px;border-radius:8px;font-size:10px;font-weight:700;transition:.2s}
+.btn:hover{background:#ddd}
+.btn.secondary{background:#171717;color:white;border-color:var(--border)}
+.btn.secondary:hover{background:#252525}
+.btn.danger{background:#191919;color:#ddd;border-color:#555}
+.btn.small{padding:7px 10px;font-size:9px}
+.input,.select,.textarea{
+ width:100%;background:#0b0b0b;border:1px solid var(--border);
+ border-radius:8px;padding:11px 12px;color:white;outline:none;font-size:10px;
+}
+.input:focus,.select:focus,.textarea:focus{border-color:#aaa}
+.textarea{min-height:85px;resize:vertical}
+.form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:9px;color:#aaa;margin-bottom:7px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar .input{max-width:220px}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:11px}
+.podium-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:23px 0}
+.podium{background:#171717;border:1px solid var(--border);border-radius:14px;text-align:center;padding:22px 8px}
+.podium.first{transform:translateY(-8px);border-color:#888}
+.podium img{width:54px;height:54px;border-radius:50%;margin-bottom:12px;border:2px solid #fff}
+.podium h3{font-size:12px}
+.podium p{font-size:9px;color:var(--muted);margin-top:6px}
+.podium strong{display:block;margin-top:12px;font-size:17px}
+.rich-card{padding:18px}
+.rich-card small{font-size:9px;color:var(--muted)}
+.rich-card strong{display:block;font-size:20px;margin-top:12px;overflow-wrap:anywhere}
+.rich-card p{font-size:9px;color:#888;margin-top:6px}
+.item-card{padding:18px;border:1px solid var(--border);border-radius:13px;background:#151515;display:flex;flex-direction:column;gap:12px}
+.item-card h3{font-size:12px}
+.item-card p{font-size:9px;color:#999;line-height:1.7;flex:1}
+.item-price{font-size:15px;font-weight:800}
+.item-card .btn{width:100%}
+.achievement{padding:16px;background:#151515;border:1px solid var(--border);border-radius:12px}
+.achievement h3{font-size:11px}
+.achievement p{font-size:9px;color:#999;margin-top:7px;line-height:1.6}
+.achievement .ach-status{font-size:9px;margin-top:13px;color:#ddd}
+.modal-bg{display:none;position:fixed;inset:0;background:#000d;z-index:30;place-items:center;padding:18px}
+.modal-bg.show{display:grid}
+.modal{width:min(440px,100%);background:#171717;border:1px solid #444;border-radius:17px;padding:24px;position:relative;max-height:90vh;overflow:auto}
+.modal h2{font-size:18px;margin-bottom:8px}
+.modal-desc{font-size:10px;color:#999;line-height:1.7;margin-bottom:17px}
+.modal-close{float:right;background:none;border:0;color:#aaa;font-size:10px;padding:5px}
+.profile{text-align:center}
+.profile img{width:72px;height:72px;border-radius:50%;border:2px solid white;margin:10px 0}
+.profile h2{margin:0}
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.profile-grid div{padding:12px 5px;background:#ffffff09;border-radius:9px}
+.profile-grid b{display:block;font-size:15px}
+.profile-grid small{font-size:8px;color:#999}
+.toast{position:fixed;bottom:22px;right:22px;background:#eee;color:#111;padding:13px 18px;border-radius:9px;font-size:10px;font-weight:700;z-index:50;display:none;box-shadow:0 8px 30px #000}
+.toast.show{display:block;animation:appear .2s ease}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border:0}
+.settings-row b{font-size:10px}
+.settings-row small{display:block;color:#888;font-size:9px;margin-top:5px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+@media(max-width:720px){
+ .sidebar{transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin:0;padding:18px 13px 45px}
+ .mobile-menu{display:block}
+ .topbar{gap:10px}
+ .demo-label{display:none}
+ .heading{align-items:flex-start;flex-direction:column}
+ h1{font-size:23px}
+ .stats{gap:9px}
+ .stat-card{padding:13px}
+ .stat-number{font-size:21px}
+ .panel{padding:14px}
+ .grid-3{grid-template-columns:1fr}
+ .rich-card{padding:13px}
+ .rich-card strong{font-size:17px}
+ .podium-grid{gap:6px}
+ .podium{padding:16px 4px}
+ .podium img{width:43px;height:43px}
+ .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="brand-name">MOEW</div>
+  <div class="brand-sub">COMMUNITY</div>
+  <div class="brand-caption">COMMUNITY MANAGEMENT</div>
+ </div>
+
+ <div class="nav-label">MAIN</div>
+ <button class="nav-item active" data-page="overview">Overview</button>
+ <button class="nav-item" data-page="analytics">Analytics</button>
+ <button class="nav-item" data-page="members">Members</button>
+ <button class="nav-item" data-page="leaderboard">Leaderboard</button>
+ <button class="nav-item" data-page="levels">Levels and XP</button>
+
+ <div class="nav-label">ECONOMY</div>
+ <button class="nav-item" data-page="rich">Top Rich Members</button>
+ <button class="nav-item" data-page="economy">Economy History</button>
+ <button class="nav-item" data-page="shop">Community Shop</button>
+
+ <div class="nav-label">COMMUNITY</div>
+ <button class="nav-item" data-page="achievements">Achievements</button>
+
+ <div class="nav-label">MANAGEMENT</div>
+ <button class="nav-item" data-page="moderation">Moderation</button>
+ <button class="nav-item" data-page="admin">Admin Panel</button>
+
+ <div class="side-bottom">
+  <div class="server-card">
+   <small>YOUR SERVER</small>
+   <strong>Moew Community</strong>
+   <p>Dashboard Preview</p>
+  </div>
+ </div>
+</aside>
+
+<main class="main">
+ <div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="mobile-menu" id="menuBtn">MENU</button>
+   <div class="breadcrumb">Moew Community / <b id="breadcrumb">Overview</b></div>
+  </div>
+  <div class="top-actions">
+   <span class="demo-label">DEMO MODE</span>
+   <img class="top-avatar" src="https://cdn.discordapp.com/embed/avatars/3.png">
+  </div>
+ </div>
+
+<!-- OVERVIEW -->
+<section class="page active" id="overview">
+ <div class="heading">
+  <div><h1>Community Overview</h1><p class="subtitle">Monitor your server performance, members and economy.</p></div>
+  <span class="date" id="date"></span>
+ </div>
+ <div class="stats">
+  <div class="stat-card"><small>Total Members</small><div class="stat-number" id="ovMembers">1,284</div><div class="stat-note">Registered members</div></div>
+  <div class="stat-card"><small>Active Members</small><div class="stat-number">846</div><div class="stat-note">Community activity</div></div>
+  <div class="stat-card"><small>Total XP</small><div class="stat-number">2.8M</div><div class="stat-note">Combined experience</div></div>
+  <div class="stat-card"><small>Total Economy</small><div class="stat-number" id="ovWealth">0 DH</div><div class="stat-note">Combined member balances</div></div>
+ </div>
+ <div class="grid-2">
+  <div class="panel">
+   <div class="panel-head"><h3>Weekly Activity</h3><span>Last 7 days</span></div>
+   <div class="chart">
+    <div class="bar-wrap"><div class="bar" style="height:42%"></div><small>MON</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:68%"></div><small>TUE</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:53%"></div><small>WED</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:82%"></div><small>THU</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:61%"></div><small>FRI</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:95%"></div><small>SAT</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:74%"></div><small>SUN</small></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>Recent Activity</h3><span>Latest events</span></div>
+   <div class="activity-list" id="recentActivity"></div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Top Members</h3><span>XP rankings</span></div>
+  <div class="table-wrap" id="overviewMembers"></div>
+ </div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="page" id="analytics">
+ <div class="heading"><div><h1>Advanced Analytics</h1><p class="subtitle">Community growth and performance overview.</p></div></div>
+ <div class="stats">
+  <div class="stat-card"><small>Members This Month</small><div class="stat-number">186</div><div class="stat-note">Demo statistics</div></div>
+  <div class="stat-card"><small>Messages Sent</small><div class="stat-number">42.8K</div><div class="stat-note">Total activity</div></div>
+  <div class="stat-card"><small>Voice Activity</small><div class="stat-number">1,620h</div><div class="stat-note">Combined hours</div></div>
+  <div class="stat-card"><small>Engagement Rate</small><div class="stat-number">78%</div><div class="stat-note">Estimated engagement</div></div>
+ </div>
+ <div class="grid-2">
+  <div class="panel">
+   <div class="panel-head"><h3>Member Growth</h3><span>Monthly overview</span></div>
+   <div class="chart">
+    <div class="bar-wrap"><div class="bar" style="height:35%"></div><small>JAN</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:45%"></div><small>FEB</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:50%"></div><small>MAR</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:65%"></div><small>APR</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:60%"></div><small>MAY</small></div>
+    <div class="bar-wrap"><div class="bar" style="height:85%"></div><small>JUN</small></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>Engagement Overview</h3><span>Demo data</span></div>
+   <div class="activity-list">
+    <div class="activity"><div><b>Text messages</b><small>Daily conversations</small></div><b>42,800</b></div>
+    <div class="activity"><div><b>Voice sessions</b><small>Voice participation</small></div><b>1,620</b></div>
+    <div class="activity"><div><b>New members</b><small>Recent growth</small></div><b>186</b></div>
+    <div class="activity"><div><b>Active members</b><small>Regular participation</small></div><b>846</b></div>
+   </div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Analytics Notes</h3><span>Preview</span></div>
+  <p class="subtitle">These charts currently use sample values. Real analytics require event tracking and a connected Discord database.</p>
+ </div>
+</section>
+
+<!-- MEMBERS -->
+<section class="page" id="members">
+ <div class="heading"><div><h1>Community Members</h1><p class="subtitle">Search members and view their profiles.</p></div></div>
+ <div class="panel">
+  <div class="panel-head"><h3>All Members</h3><div class="toolbar">
+   <input class="input" id="memberSearch" placeholder="Search members...">
+   <select class="select" id="memberSort" style="width:auto">
+    <option value="xp">Most XP</option><option value="level">Highest Level</option><option value="dh">Most DH</option><option value="name">Name A-Z</option>
+   </select>
+  </div></div>
+  <div class="table-wrap" id="membersTable"></div>
+ </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="page" id="leaderboard">
+ <div class="heading"><div><h1>Leaderboard</h1><p class="subtitle">Top community members ranked by XP.</p></div></div>
+ <div class="podium-grid" id="podium"></div>
+ <div class="panel"><div class="panel-head"><h3>All Rankings</h3><span>XP leaderboard</span></div><div class="table-wrap" id="leaderTable"></div></div>
+</section>
+
+<!-- LEVELS -->
+<section class="page" id="levels">
+ <div class="heading"><div><h1>Levels and XP</h1><p class="subtitle">Member experience and progression.</p></div></div>
+ <div class="stats">
+  <div class="stat-card"><small>Highest Level</small><div class="stat-number" id="highestLevel">68</div><div class="stat-note">Top member level</div></div>
+  <div class="stat-card"><small>XP Leader</small><div class="stat-number" id="xpLeader">84.5K</div><div class="stat-note">Highest XP</div></div>
+  <div class="stat-card"><small>Level 30 Plus</small><div class="stat-number" id="level30">6</div><div class="stat-note">Members</div></div>
+  <div class="stat-card"><small>Average Level</small><div class="stat-number" id="avgLevel">36</div><div class="stat-note">Across demo members</div></div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Member Progression</h3><span>Experience progress</span></div><div id="levelList"></div></div>
+</section>
+
+<!-- RICH MEMBERS -->
+<section class="page" id="rich">
+ <div class="heading"><div><h1>Top Rich Members</h1><p class="subtitle">The wealthiest members of Moew Community, ranked by DH.</p></div></div>
+ <div class="grid-3" style="margin-bottom:17px">
+  <div class="rich-card"><small>Total Community Wealth</small><strong id="totalWealth">0 DH</strong><p>Combined member balances</p></div>
+  <div class="rich-card"><small>Richest Member</small><strong id="richestName">-</strong><p id="richestBalance">Highest balance</p></div>
+  <div class="rich-card"><small>Average Balance</small><strong id="averageWealth">0 DH</strong><p id="richCount">Members ranked</p></div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Richest Members</h3><span>Ranked by DH balance</span></div><div class="table-wrap" id="richTable"></div></div>
+</section>
+
+<!-- ECONOMY HISTORY -->
+<section class="page" id="economy">
+ <div class="heading"><div><h1>Economy History</h1><p class="subtitle">Track DH transfers, rewards and purchases.</p></div><button class="btn secondary" onclick="exportTransactions()">EXPORT CSV</button></div>
+ <div class="stats">
+  <div class="stat-card"><small>Total Transactions</small><div class="stat-number" id="transactionCount">0</div><div class="stat-note">Recorded operations</div></div>
+  <div class="stat-card"><small>Total Earned</small><div class="stat-number" id="totalEarned">0 DH</div><div class="stat-note">Demo transactions</div></div>
+  <div class="stat-card"><small>Total Spent</small><div class="stat-number" id="totalSpent">0 DH</div><div class="stat-note">Demo transactions</div></div>
+  <div class="stat-card"><small>Current Economy</small><div class="stat-number" id="economyBalance">0 DH</div><div class="stat-note">Member balances</div></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Transaction Records</h3><input class="input" id="transactionSearch" placeholder="Search transactions..." style="max-width:220px"></div>
+  <div class="table-wrap" id="transactionTable"></div>
+ </div>
+</section>
+
+<!-- SHOP -->
+<section class="page" id="shop">
+ <div class="heading"><div><h1>Community Shop</h1><p class="subtitle">A demo store where members can spend their DH balance.</p></div></div>
+ <div class="stats">
+  <div class="stat-card"><small>Available Products</small><div class="stat-number" id="productCount">0</div><div class="stat-note">Shop inventory</div></div>
+  <div class="stat-card"><small>Shop Purchases</small><div class="stat-number" id="purchaseCount">0</div><div class="stat-note">Demo purchases</div></div>
+  <div class="stat-card"><small>Shop Revenue</small><div class="stat-number" id="shopRevenue">0 DH</div><div class="stat-note">Total demo sales</div></div>
+  <div class="stat-card"><small>Shop Status</small><div class="stat-number" style="font-size:19px">OPEN</div><div class="stat-note">Preview mode</div></div>
+ </div>
+ <div class="grid-3" id="shopItems"></div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section class="page" id="achievements">
+ <div class="heading"><div><h1>Achievements</h1><p class="subtitle">Milestones and rewards for community members.</p></div></div>
+ <div class="stats">
+  <div class="stat-card"><small>Available Achievements</small><div class="stat-number" id="achievementCount">0</div><div class="stat-note">Total milestones</div></div>
+  <div class="stat-card"><small>Unlocked</small><div class="stat-number" id="unlockedCount">0</div><div class="stat-note">Across demo members</div></div>
+  <div class="stat-card"><small>Completion</small><div class="stat-number" id="achievementRate">0%</div><div class="stat-note">Demo progress</div></div>
+  <div class="stat-card"><small>Reward Pool</small><div class="stat-number">5,000 DH</div><div class="stat-note">Sample rewards</div></div>
+ </div>
+ <div class="grid-3" id="achievementList"></div>
+</section>
+
+<!-- MODERATION -->
+<section class="page" id="moderation">
+ <div class="heading"><div><h1>Moderation Center</h1><p class="subtitle">Review and record moderation actions.</p></div></div>
+ <div class="stats">
+  <div class="stat-card"><small>Total Cases</small><div class="stat-number" id="caseCount">0</div><div class="stat-note">Recorded cases</div></div>
+  <div class="stat-card"><small>Warnings</small><div class="stat-number" id="warnCount">0</div><div class="stat-note">Warning records</div></div>
+  <div class="stat-card"><small>Kicks</small><div class="stat-number" id="kickCount">0</div><div class="stat-note">Kick records</div></div>
+  <div class="stat-card"><small>Bans</small><div class="stat-number" id="banCount">0</div><div class="stat-note">Ban records</div></div>
+ </div>
+ <div class="grid-2">
+  <div class="panel">
+   <div class="panel-head"><h3>Record Moderation Case</h3><span>Demo only</span></div>
+   <form id="caseForm">
+    <div class="field"><label>Member</label><select class="select" id="caseMember" required></select></div>
+    <div class="field"><label>Action</label><select class="select" id="caseType"><option>Warn</option><option>Kick</option><option>Ban</option><option>Mute</option></select></div>
+    <div class="field"><label>Reason</label><textarea class="textarea" id="caseReason" placeholder="Enter reason..." required></textarea></div>
+    <button class="btn" type="submit">SAVE CASE</button>
+   </form>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>Moderation Guidelines</h3></div>
+   <div class="activity-list">
+    <div class="activity"><div><b>Warnings</b><small>Record a member warning.</small></div></div>
+    <div class="activity"><div><b>Kicks</b><small>Record a removal from the server.</small></div></div>
+    <div class="activity"><div><b>Bans</b><small>Record a server ban.</small></div></div>
+    <div class="activity"><div><b>Mutes</b><small>Record a communication restriction.</small></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="panel"><div class="panel-head"><h3>Moderation Log</h3><span>Newest first</span></div><div class="table-wrap" id="caseTable"></div></div>
+</section>
+
+<!-- ADMIN -->
+<section class="page" id="admin">
+ <div class="heading"><div><h1>Admin Panel</h1><p class="subtitle">Manage dashboard preview settings and demo data.</p></div></div>
+ <div class="panel">
+  <div class="panel-head"><h3>Server Settings</h3><span>Local preview</span></div>
+  <div class="field"><label>Server Name</label><input class="input" id="serverNameInput" value="Moew Community"></div>
+  <div class="field"><label>Dashboard Description</label><input class="input" id="serverDescInput" value="Community Management"></div>
+  <button class="btn" id="saveSettings">SAVE SETTINGS</button>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Economy Management</h3><span>Demo balance editor</span></div>
+  <form id="balanceForm">
+   <div class="form-row">
+    <div class="field"><label>Member</label><select class="select" id="balanceMember"></select></div>
+    <div class="field"><label>Amount in DH</label><input class="input" type="number" min="1" id="balanceAmount" required placeholder="Enter amount"></div>
+   </div>
+   <div class="form-row">
+    <div class="field"><label>Operation</label><select class="select" id="balanceOperation"><option value="add">Add DH</option><option value="remove">Remove DH</option></select></div>
+    <div class="field"><label>Reason</label><input class="input" id="balanceReason" placeholder="Admin adjustment"></div>
+   </div>
+   <button class="btn" type="submit">APPLY CHANGE</button>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Dashboard Controls</h3></div>
+  <div class="settings-row"><div><b>Demo Environment</b><small>All actions are local sample data.</small></div><span class="tag">ACTIVE</span></div>
+  <div class="settings-row"><div><b>Discord Connection</b><small>Live bot connection is not configured.</small></div><span class="tag">NOT CONNECTED</span></div>
+  <div class="settings-row"><div><b>Reset Demo Data</b><small>Restore the original sample balances and records.</small></div><button class="btn danger small" id="resetDemo">RESET DATA</button></div>
+ </div>
+</section>
+
+</main>
+</div>
+
+<div class="modal-bg" id="modal">
+ <div class="modal">
+  <button class="modal-close" onclick="closeModal()">CLOSE</button>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const originalMembers=[
+ {name:"Nova",tag:"nova.exe",level:68,xp:84500,dh:12500,avatar:0,joined:"January 12, 2026"},
+ {name:"Luna",tag:"luna.mp4",level:52,xp:62300,dh:9800,avatar:1,joined:"February 03, 2026"},
+ {name:"Akira",tag:"akira_",level:47,xp:51800,dh:7500,avatar:2,joined:"February 15, 2026"},
+ {name:"Mika",tag:"mika.chan",level:42,xp:46900,dh:6200,avatar:3,joined:"March 02, 2026"},
+ {name:"Yuki",tag:"yuki",level:38,xp:39700,dh:5100,avatar:4,joined:"March 11, 2026"},
+ {name:"Kairo",tag:"kairox",level:34,xp:35200,dh:4300,avatar:5,joined:"March 18, 2026"},
+ {name:"Hana",tag:"hana",level:29,xp:28900,dh:3800,avatar:0,joined:"April 01, 2026"},
+ {name:"Rin",tag:"rin.exe",level:24,xp:22100,dh:2500,avatar:1,joined:"April 12, 2026"},
+ {name:"Zero",tag:"zero_",level:18,xp:16400,dh:1200,avatar:2,joined:"May 04, 2026"},
+ {name:"Neko",tag:"neko",level:12,xp:9300,dh:500,avatar:3,joined:"May 10, 2026"}
+];
+
+let members=JSON.parse(JSON.stringify(originalMembers));
+let transactions=[
+ {member:"Nova",type:"Daily Reward",amount:500,kind:"Earned",date:"Today"},
+ {member:"Luna",type:"Shop Purchase",amount:250,kind:"Spent",date:"Today"},
+ {member:"Akira",type:"Message Reward",amount:35,kind:"Earned",date:"Today"},
+ {member:"Mika",type:"Transfer Received",amount:400,kind:"Earned",date:"Yesterday"},
+ {member:"Yuki",type:"Shop Purchase",amount:150,kind:"Spent",date:"Yesterday"},
+ {member:"Kairo",type:"Daily Reward",amount:500,kind:"Earned",date:"Yesterday"}
+];
+let cases=[
+ {id:1,member:"Neko",type:"Warn",reason:"Sample warning record",date:"Yesterday"}
+];
+let purchases=[];
+let settings={name:"Moew Community",description:"Community Management"};
+
+const products=[
+ {id:1,name:"Custom Color Role",description:"A special color role for your server profile.",price:1200},
+ {id:2,name:"VIP Role",description:"An exclusive VIP role for community members.",price:5000},
+ {id:3,name:"Custom Nickname",description:"Request a custom nickname in the community.",price:800},
+ {id:4,name:"XP Boost",description:"A sample experience boost reward.",price:2000},
+ {id:5,name:"Premium Access",description:"Access to a sample premium community area.",price:7500},
+ {id:6,name:"Special Badge",description:"A unique profile badge for your account.",price:1500}
+];
+
+const achievements=[
+ {name:"First Steps",description:"Reach Level 5.",reward:"100 DH",test:m=>m.level>=5},
+ {name:"Active Member",description:"Reach Level 20.",reward:"300 DH",test:m=>m.level>=20},
+ {name:"Experienced",description:"Reach Level 40.",reward:"600 DH",test:m=>m.level>=40},
+ {name:"Veteran",description:"Reach Level 60.",reward:"1,000 DH",test:m=>m.level>=60},
+ {name:"Getting Rich",description:"Collect 5,000 DH.",reward:"250 DH",test:m=>m.dh>=5000},
+ {name:"Wealthy",description:"Collect 10,000 DH.",reward:"750 DH",test:m=>m.dh>=10000},
+ {name:"XP Collector",description:"Earn 50,000 XP.",reward:"500 DH",test:m=>m.xp>=50000},
+ {name:"Top Member",description:"Reach the top three in XP.",reward:"1,000 DH",test:m=>xpSorted().indexOf(m)<3}
+];
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString("en-US");
+const avatar=n=>`https://cdn.discordapp.com/embed/avatars/${n%6}.png`;
+const xpSorted=()=>[...members].sort((a,b)=>b.xp-a.xp);
+const richSorted=()=>[...members].sort((a,b)=>b.dh-a.dh);
+const totalDH=()=>members.reduce((s,m)=>s+m.dh,0);
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2400);
+}
+function openModal(html){$("modalContent").innerHTML=html;$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+
+function memberCell(m){
+ return `<div class="member"><img src="${avatar(m.avatar)}"><div><b>${escapeHTML(m.name)}</b><small>@${escapeHTML(m.tag)}</small></div></div>`;
+}
+
+function xpTable(list){
+ if(!list.length)return '<div class="empty">No members found.</div>';
+ return `<table><thead><tr><th>RANK</th><th>MEMBER</th><th>LEVEL</th><th>XP</th><th>PROGRESS</th><th></th></tr></thead><tbody>
+ ${list.map(m=>{
+  const rank=xpSorted().indexOf(m)+1;
+  const progress=m.xp%1000/10;
+  return `<tr><td>${rank}</td><td>${memberCell(m)}</td><td><span class="level-tag">LVL ${m.level}</span></td><td>${fmt(m.xp)} XP</td><td><div class="progress"><div style="width:${progress}%"></div></div></td><td><button class="btn secondary small" onclick="showProfile('${escapeHTML(m.name)}')">VIEW</button></td></tr>`;
+ }).join("")}</tbody></table>`;
+}
+
+function richTable(){
+ const list=richSorted();
+ $("richTable").innerHTML=`<table><thead><tr><th>RANK</th><th>MEMBER</th><th>LEVEL</th><th>BALANCE</th><th>PROFILE</th></tr></thead><tbody>
+ ${list.map((m,i)=>`<tr><td>${i+1}</td><td>${memberCell(m)}</td><td><span class="level-tag">LVL ${m.level}</span></td><td><b>${fmt(m.dh)} DH</b></td><td><button class="btn secondary small" onclick="showProfile('${escapeHTML(m.name)}')">VIEW</button></td></tr>`).join("")}
+ </tbody></table>`;
+ $("totalWealth").textContent=fmt(totalDH())+" DH";
+ $("richestName").textContent=list[0]?.name||"-";
+ $("richestBalance").textContent=list.length?fmt(list[0].dh)+" DH balance":"No data";
+ $("averageWealth").textContent=members.length?fmt(Math.round(totalDH()/members.length))+" DH":"0 DH";
+ $("richCount").textContent=members.length+" members ranked";
+}
+
+function renderOverview(){
+ $("ovWealth").textContent=fmt(totalDH())+" DH";
+ $("overviewMembers").innerHTML=xpTable(xpSorted().slice(0,5));
+ $("recentActivity").innerHTML=transactions.slice(0,4).map(t=>`
+ <div class="activity"><div><b>${escapeHTML(t.type)}</b><small>${escapeHTML(t.member)} · ${fmt(t.amount)} DH</small></div><time>${escapeHTML(t.date)}</time></div>`).join("");
+}
+
+function renderMembers(){
+ $("membersTable").innerHTML=xpTable(xpSorted());
+ $("memberSearch").value="";
+ $("memberSort").value="xp";
+}
+function renderLevels(){
+ const sorted=xpSorted();
+ $("highestLevel").textContent=Math.max(...members.map(m=>m.level));
+ $("xpLeader").textContent=(sorted[0].xp/1000).toFixed(1)+"K";
+ $("level30").textContent=members.filter(m=>m.level>=30).length;
+ $("avgLevel").textContent=Math.round(members.reduce((s,m)=>s+m.level,0)/members.length);
+ $("levelList").innerHTML=sorted.map(m=>`
+ <div style="display:flex;align-items:center;gap:12px;margin:17px 0">
+ ${memberCell(m)}
+ <div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:7px;font-size:9px"><span>Level ${m.level}</span><span>${fmt(m.xp)} XP</span></div><div class="progress" style="width:100%"><div style="width:${m.xp%1000/10}%"></div></div></div>
+ </div>`).join("");
+}
+function renderLeaderboard(){
+ const list=xpSorted();
+ $("podium").innerHTML=[list[1],list[0],list[2]].map((m,i)=>`
+ <div class="podium ${i===1?"first":""}">${memberCell(m)}<p>Level ${m.level}</p><strong>${fmt(m.xp)} XP</strong></div>`).join("");
+ $("leaderTable").innerHTML=xpTable(list);
+}
+
+function renderEconomy(){
+ const earned=transactions.filter(t=>t.kind==="Earned").reduce((s,t)=>s+t.amount,0);
+ const spent=transactions.filter(t=>t.kind==="Spent").reduce((s,t)=>s+t.amount,0);
+ $("transactionCount").textContent=transactions.length;
+ $("totalEarned").textContent=fmt(earned)+" DH";
+ $("totalSpent").textContent=fmt(spent)+" DH";
+ $("economyBalance").textContent=fmt(totalDH())+" DH";
+ const q=($("transactionSearch").value||"").toLowerCase();
+ const filtered=transactions.filter(t=>(t.member+" "+t.type+" "+t.kind).toLowerCase().includes(q));
+ $("transactionTable").innerHTML=filtered.length?`<table><thead><tr><th>MEMBER</th><th>TRANSACTION</th><th>TYPE</th><th>AMOUNT</th><th>DATE</th></tr></thead><tbody>
+ ${filtered.map(t=>`<tr><td>${escapeHTML(t.member)}</td><td>${escapeHTML(t.type)}</td><td><span class="tag">${t.kind}</span></td><td>${t.kind==="Spent"?"-":"+"}${fmt(t.amount)} DH</td><td>${escapeHTML(t.date)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No transactions found.</div>';
+}
+
+function renderShop(){
+ $("productCount").textContent=products.length;
+ $("purchaseCount").textContent=purchases.length;
+ $("shopRevenue").textContent=fmt(purchases.reduce((s,p)=>s+p.price,0))+" DH";
+ $("shopItems").innerHTML=products.map(p=>`
+ <div class="item-card"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p><div class="item-price">${fmt(p.price)} DH</div><button class="btn secondary" onclick="buyProduct(${p.id})">PURCHASE</button></div>`).join("");
+}
+function buyProduct(id){
+ const product=products.find(p=>p.id===id);
+ openModal(`<h2>Confirm Purchase</h2><p class="modal-desc">You are about to purchase ${escapeHTML(product.name)} for ${fmt(product.price)} DH.</p>
+ <div class="field"><label>Choose demo member</label><select class="select" id="buyMember">${members.map(m=>`<option value="${escapeHTML(m.name)}">${escapeHTML(m.name)} · ${fmt(m.dh)} DH</option>`).join("")}</select></div>
+ <button class="btn" onclick="confirmPurchase(${id})">CONFIRM PURCHASE</button> <button class="btn secondary" onclick="closeModal()">CANCEL</button>`);
+}
+function confirmPurchase(id){
+ const product=products.find(p=>p.id===id);
+ const m=members.find(x=>x.name===$("buyMember").value);
+ if(!m||m.dh<product.price){toast("Not enough DH for this purchase.");return}
+ m.dh-=product.price;
+ purchases.push({member:m.name,item:product.name,price:product.price});
+ transactions.unshift({member:m.name,type:"Shop Purchase: "+product.name,amount:product.price,kind:"Spent",date:"Just now"});
+ closeModal();renderAll();toast("Demo purchase completed.");
+}
+
+function renderAchievements(){
+ const unlocked=achievements.filter(a=>members.some(m=>a.test(m))).length;
+ $("achievementCount").textContent=achievements.length;
+ $("unlockedCount").textContent=unlocked;
+ $("achievementRate").textContent=Math.round(unlocked/achievements.length*100)+"%";
+ $("achievementList").innerHTML=achievements.map(a=>{
+  const count=members.filter(m=>a.test(m)).length;
+  return `<div class="achievement"><h3>${escapeHTML(a.name)}</h3><p>${escapeHTML(a.description)}</p><p>Reward: ${escapeHTML(a.reward)}</p><div class="ach-status">${count} of ${members.length} members unlocked</div></div>`;
+ }).join("");
+}
+
+function renderModeration(){
+ $("caseCount").textContent=cases.length;
+ $("warnCount").textContent=cases.filter(c=>c.type==="Warn").length;
+ $("kickCount").textContent=cases.filter(c=>c.type==="Kick").length;
+ $("banCount").textContent=cases.filter(c=>c.type==="Ban").length;
+ $("caseMember").innerHTML=members.map(m=>`<option>${escapeHTML(m.name)}</option>`).join("");
+ $("caseTable").innerHTML=cases.length?`<table><thead><tr><th>CASE</th><th>MEMBER</th><th>ACTION</th><th>REASON</th><th>DATE</th></tr></thead><tbody>
+ ${[...cases].reverse().map(c=>`<tr><td>#${c.id}</td><td>${escapeHTML(c.member)}</td><td>${escapeHTML(c.type)}</td><td>${escapeHTML(c.reason)}</td><td>${escapeHTML(c.date)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No moderation cases.</div>';
+}
+
+function showProfile(name){
+ const m=members.find(x=>x.name===name);
+ if(!m)return;
+ const rank=xpSorted().indexOf(m)+1;
+ const richRank=richSorted().indexOf(m)+1;
+ const percent=Math.round(m.xp%1000/10);
+ const unlocked=achievements.filter(a=>a.test(m));
+ openModal(`<div class="profile">
+ <img src="${avatar(m.avatar)}">
+ <h2>${escapeHTML(m.name)}</h2><p class="muted">@${escapeHTML(m.tag)}</p>
+ </div>
+ <div class="profile-grid">
+ <div><b>${rank}</b><small>XP RANK</small></div>
+ <div><b>${m.level}</b><small>LEVEL</small></div>
+ <div><b>${richRank}</b><small>RICH RANK</small></div>
+ </div>
+ <div class="activity-list">
+ <div class="activity"><b>Total XP</b><span>${fmt(m.xp)}</span></div>
+ <div class="activity"><b>DH Balance</b><span>${fmt(m.dh)} DH</span></div>
+ <div class="activity"><b>Joined</b><span>${escapeHTML(m.joined)}</span></div>
+ <div class="activity"><b>Achievements</b><span>${unlocked.length}</span></div>
+ </div>
+ <div style="margin-top:17px"><div class="activity"><b>Next Level Progress</b><span>${percent}%</span></div><div class="progress" style="width:100%;margin-top:8px"><div style="width:${percent}%"></div></div></div>`);
+}
+
+$("caseForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ cases.push({id:cases.length+1,member:$("caseMember").value,type:$("caseType").value,reason:$("caseReason").value,date:"Just now"});
+ $("caseReason").value="";
+ renderModeration();toast("Demo moderation case saved.");
+});
+
+$("balanceMember").innerHTML=members.map(m=>`<option>${escapeHTML(m.name)}</option>`).join("");
+$("balanceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const m=members.find(x=>x.name===$("balanceMember").value);
+ const amount=Number($("balanceAmount").value);
+ if(!m||!Number.isFinite(amount)||amount<=0){toast("Enter a valid amount.");return}
+ const adding=$("balanceOperation").value==="add";
+ if(!adding&&m.dh<amount){toast("Member does not have enough DH.");return}
+ m.dh+=adding?amount:-amount;
+ transactions.unshift({member:m.name,type:$("balanceReason").value||"Admin Adjustment",amount,kind:adding?"Earned":"Spent",date:"Just now"});
+ $("balanceAmount").value="";
+ $("balanceReason").value="";
+ renderAll();toast("Demo balance updated.");
+});
+
+$("saveSettings").onclick=()=>{
+ settings.name=$("serverNameInput").value.trim()||"Moew Community";
+ settings.description=$("serverDescInput").value.trim();
+ document.querySelectorAll(".server-card strong").forEach(x=>x.textContent=settings.name);
+ document.querySelectorAll(".brand-caption").forEach(x=>x.textContent=settings.description.toUpperCase());
+ toast("Dashboard settings saved.");
+};
+
+$("resetDemo").onclick=()=>{
+ if(!confirm("Reset all demo data to the original values?"))return;
+ members=JSON.parse(JSON.stringify(originalMembers));
+ transactions=[
+  {member:"Nova",type:"Daily Reward",amount:500,kind:"Earned",date:"Today"},
+  {member:"Luna",type:"Shop Purchase",amount:250,kind:"Spent",date:"Today"},
+  {member:"Akira",type:"Message Reward",amount:35,kind:"Earned",date:"Today"},
+  {member:"Mika",type:"Transfer Received",amount:400,kind:"Earned",date:"Yesterday"},
+  {member:"Yuki",type:"Shop Purchase",amount:150,kind:"Spent",date:"Yesterday"},
+  {member:"Kairo",type:"Daily Reward",amount:500,kind:"Earned",date:"Yesterday"}
+ ];
+ cases=[{id:1,member:"Neko",type:"Warn",reason:"Sample warning record",date:"Yesterday"}];
+ purchases=[];
+ renderAll();renderMembers();renderModeration();
+ toast("Demo data has been reset.");
+};
+
+$("memberSearch").addEventListener("input",()=>{
+ const q=$("memberSearch").value.toLowerCase();
+ const list=sortMembers().filter(m=>(m.name+" "+m.tag).toLowerCase().includes(q));
+ $("membersTable").innerHTML=xpTable(list);
+});
+function sortMembers(){
+ const mode=$("memberSort").value;
+ return [...members].sort((a,b)=>mode==="name"?a.name.localeCompare(b.name):mode==="dh"?b.dh-a.dh:mode==="level"?b.level-a.level:b.xp-a.xp);
+}
+$("memberSort").addEventListener("change",()=>{
+ const q=$("memberSearch").value.toLowerCase();
+ $("membersTable").innerHTML=xpTable(sortMembers().filter(m=>(m.name+" "+m.tag).toLowerCase().includes(q)));
+});
+$("transactionSearch").addEventListener("input",renderEconomy);
+
+function exportTransactions(){
+ const rows=[["Member","Transaction","Type","Amount DH","Date"],...transactions.map(t=>[t.member,t.type,t.kind,t.amount,t.date])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download="moew-economy-history.csv";a.click();
+ URL.revokeObjectURL(url);
+}
+
+function renderAll(){
+ renderOverview();
+ renderLeaderboard();
+ renderLevels();
+ richTable();
+ renderEconomy();
+ renderShop();
+ renderAchievements();
+ renderModeration();
+ $("ovMembers").textContent=fmt(1284);
+}
+
+document.querySelectorAll(".nav-item").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll(".nav-item").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  $(btn.dataset.page).classList.add("active");
+  $("breadcrumb").textContent=btn.textContent;
+  $("sidebar").classList.remove("open");
+ });
+});
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+$("date").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+
+renderAll();
+renderMembers();
+</script>
+</body>
+</html>
